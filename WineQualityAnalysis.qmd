@@ -204,20 +204,68 @@ There is also considerable variation in the ranges of some variables. For instan
 # looking at the trends for white wine
 summary(white_wine)
 
-# creating histograms to see visuals of the trends
-par(mfrow = c(2,3))
-hist(white_wine$fixed.acidity)
-hist(white_wine$volatile.acidity)
-hist(white_wine$citric.acid)
-hist(white_wine$residual.sugar)
-hist(white_wine$chlorides)
-hist(white_wine$free.sulfur.dioxide)
-hist(white_wine$total.sulfur.dioxide)
-hist(white_wine$density)
-hist(white_wine$pH)
-hist(white_wine$sulphates)
-hist(white_wine$alcohol)
-hist(white_wine$quality)
+# Creating histograms to visualize the distributions of white wine variables
+par(mfrow = c(1,1))
+
+hist(white_wine$fixed.acidity,
+     main = "Distribution of Fixed Acidity",
+     xlab = "Fixed Acidity",
+     ylab = "Frequency")
+
+hist(white_wine$volatile.acidity,
+     main = "Distribution of Volatile Acidity",
+     xlab = "Volatile Acidity",
+     ylab = "Frequency")
+
+hist(white_wine$citric.acid,
+     main = "Distribution of Citric Acid",
+     xlab = "Citric Acid",
+     ylab = "Frequency")
+
+hist(white_wine$residual.sugar,
+     main = "Distribution of Residual Sugar",
+     xlab = "Residual Sugar",
+     ylab = "Frequency")
+
+hist(white_wine$chlorides,
+     main = "Distribution of Chlorides",
+     xlab = "Chlorides",
+     ylab = "Frequency")
+
+hist(white_wine$free.sulfur.dioxide,
+     main = "Distribution of Free Sulfur Dioxide",
+     xlab = "Free Sulfur Dioxide",
+     ylab = "Frequency")
+
+hist(white_wine$total.sulfur.dioxide,
+     main = "Distribution of Total Sulfur Dioxide",
+     xlab = "Total Sulfur Dioxide",
+     ylab = "Frequency")
+
+hist(white_wine$density,
+     main = "Distribution of Density",
+     xlab = "Density (g/cm³)",
+     ylab = "Frequency")
+
+hist(white_wine$pH,
+     main = "Distribution of pH",
+     xlab = "pH",
+     ylab = "Frequency")
+
+hist(white_wine$sulphates,
+     main = "Distribution of Sulphates",
+     xlab = "Sulphates",
+     ylab = "Frequency")
+
+hist(white_wine$alcohol,
+     main = "Distribution of Alcohol Content",
+     xlab = "Alcohol (% by Volume)",
+     ylab = "Frequency")
+
+hist(white_wine$quality,
+     main = "Distribution of Quality Ratings",
+     xlab = "Quality Score",
+     ylab = "Frequency")
 ```
 
 **Distribution of White Wine** The white wine dataset displays a variety of distribution shapes across its chemical characteristics. Fixed acidity, density, and pH appear approximately symmetric, as their means and medians are relatively close. Several other variables, including residual sugar, volatile acidity, citric acid, chlorides, and sulphates, show indications of right skewness, with their means exceeding their medians and the histograms have a long right tail. Residual sugar displays a particularly noticeable difference between its mean and median, suggesting a more pronounced right-skewed distribution.
@@ -381,12 +429,14 @@ Multicollinearity was assessed using variance inflation factors (VIF), with a th
 Adjusted R-squared in the model including all predictors is 0.2803 and the model without density is 0.271 which is a small cost for removing the unstable density term.
 
 # Model Limitations
+
 Because the model evaluates 11 predictor variables at the same time, multiple hypotheses are conducted on the regression coefficients. Using a significance level of 0.05 for each test increases the probability of identifying a predictor as a significant by chance alone. To address this issue, a Bonferroni-adjusted significance threshold of \alpha = 0.05/11 = 0.0045 was considered.
 
 ```{r}
 summary(mod)
 summary(mod2)
 ```
+
 For stage 1, red wine, volatile acidity, chlorides, total sulfur dioxide, sulphates, and alcohol remained statistically significant predictors of red wine quality. Free sulfur dioxide and pH were significant at the conventional 0.05 level but were not significant after the Bonferroni adjustment. The strongest positive associations with quality were sulphates and alcohol, while volatile acidity, chlorides, and total sulfur dioxide were negatively associated with quality.
 
 For stage 2, white wine, fixed acidity, volatile acidity, residual sugar, free sulfur dioxide, density, pH, sulphates, and alcohol remained statistically significant predictors of white wine quality. Citric acid, chlorides, and total sulfur dioxide were not statistically significant. Alcohol, residual sugar, and sulphates showed positive relationships with quality, whereas volatile acidity and density displayed negative relationships.
@@ -395,16 +445,13 @@ Another limitation of this analysis is that wine quality is measured on an ordin
 
 # Findings on the Models
 
-**Red wine**
-A multiple linear regression model was fit for red wine quality using the eleven chemical characteristics as predictors. The model explained approximately 36% of the variation in wine quality (adjusted R-squaared = 0.356). The overall model was statistically significant (F(11,1587)=81.35, p < 0.001).
+**Red wine** A multiple linear regression model was fit for red wine quality using the eleven chemical characteristics as predictors. The model explained approximately 36% of the variation in wine quality (adjusted R-squaared = 0.356). The overall model was statistically significant (F(11,1587)=81.35, p \< 0.001).
 
 Because eleven regression coefficients were evaluated simultaneously, a Bonferroni-adjusted significance threshold of \alpha = 0.05/11 = 0.0045 was used to account for multiple testing. Under this criterion, alcohol, volatile acidity, sulphates, chlorides, and total sulfur dioxide remained statistically significant predictors of quality. Although pH and free sulfur dioxide were significant at the conventional 0.05 level, they were not significant after applying the Bonferroni correction. Fixed acidity, citric acid, residual sugar, and density were not statistically significant.
 
-Holding the remaining variables constant, each additional percentage point of alcohol was associated with an increase of approximately 0.28 quality points, while a one-unit increase in volatile acidity was associated with a decrease of approximately 1.08 quality points. Sulphates were positively associated with quality, whereas volatile acidity, chlorides, and total sulfur dioxide were negatively associated with quality. Based on the standardized coefficients, alcohol (\beta = 0.38) had the strongest association with quality, followed by volatile acidity (\beta = -0.24) and sulphates (\beta = 0.19).
-A multiple linear regression was also fit for white wine. Density was removed because its VIF (28.2) indicated severe multicollinearity, largely with residual sugar and alcohol, and after its removal all VIFs were below 5. The model explains about 27% of the variation in quality (adjusted R-squared = 0.271). Alcohol, volatile acidity, residual sugar, free sulfur dioxide, sulphates, total sulfur dioxide, and pH, and fixed acidity were significant at the 0.05 level. Chlorides and citric acid were not significant. Holding the other variables constant, each additional percentage point of alcohol is associated with an increase of about 0.36 points in predicted quality, and each additional unit of volatile acidity with a decrease of about 1.96 points. Alcohol has by far the largest coefficient (0.50), followed by volatile acidity (-0.22) and residual sugar (0.15), while the remaining significant predictors have small effects (coefficients below 0.10).
+Holding the remaining variables constant, each additional percentage point of alcohol was associated with an increase of approximately 0.28 quality points, while a one-unit increase in volatile acidity was associated with a decrease of approximately 1.08 quality points. Sulphates were positively associated with quality, whereas volatile acidity, chlorides, and total sulfur dioxide were negatively associated with quality. Based on the standardized coefficients, alcohol (\beta = 0.38) had the strongest association with quality, followed by volatile acidity (\beta = -0.24) and sulphates (\beta = 0.19). A multiple linear regression was also fit for white wine. Density was removed because its VIF (28.2) indicated severe multicollinearity, largely with residual sugar and alcohol, and after its removal all VIFs were below 5. The model explains about 27% of the variation in quality (adjusted R-squared = 0.271). Alcohol, volatile acidity, residual sugar, free sulfur dioxide, sulphates, total sulfur dioxide, and pH, and fixed acidity were significant at the 0.05 level. Chlorides and citric acid were not significant. Holding the other variables constant, each additional percentage point of alcohol is associated with an increase of about 0.36 points in predicted quality, and each additional unit of volatile acidity with a decrease of about 1.96 points. Alcohol has by far the largest coefficient (0.50), followed by volatile acidity (-0.22) and residual sugar (0.15), while the remaining significant predictors have small effects (coefficients below 0.10).
 
-**White wine**
-A multiple linear regression model was also fit for white wine quality. After addressing multicollinearity and retaining predictors with acceptable VIF values, the model explained approximately 28% of the variation in wine quality (adjusted R-Sqaured = 0.280). The overall model was statistically significant (F(11,4886)=174.3, p < 0.001).
+**White wine** A multiple linear regression model was also fit for white wine quality. After addressing multicollinearity and retaining predictors with acceptable VIF values, the model explained approximately 28% of the variation in wine quality (adjusted R-Sqaured = 0.280). The overall model was statistically significant (F(11,4886)=174.3, p \< 0.001).
 
 As with the red wine model, a Bonferroni-adjusted significance threshold of \alpha = 0.0045 was applied. Under this criterion, fixed acidity, volatile acidity, residual sugar, free sulfur dioxide, density, pH, sulphates, and alcohol remained statistically significant predictors of quality. Citric acid, chlorides, and total sulfur dioxide were not statistically significant.
 
