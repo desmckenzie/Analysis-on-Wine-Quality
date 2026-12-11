@@ -28,9 +28,17 @@ Wine quality begins in the vineyard with terroir which is the unique combination
 
 The Vinho Verde datasets capture only part of this picture. They include measurements related to acidity (fixed acidity, volatile acidity, citric acid, pH), sweetness and fermentation (residual sugar, alcohol, density), and preservation (free and total sulfur dioxide, sulphates, chlorides), along with a sensory quality score. They do not include grape variety, vineyard conditions, yeast strain, or tannin levels, so factors like terroir and tannin structure cannot be tested directly. This analysis therefore focuses on which measurable chemical properties are associated with higher quality ratings, and the findings should be read as associations, not as a complete recipe for good wine. Red and white wines differ fundamentally because red wines are fermented with their grape skins and seeds at warmer temperatures (20–30°C) to extract deep color, rich flavors, and drying tannins, whereas white wines are pressed immediately and fermented juice-only at cooler temperatures (15–18°C) to preserve crisp acidity and delicate floral aromas. Consequently, red wines rely on tannins for structure, body, and long-term aging, while white wines depend on high acidity for their refreshing bite and preservation.
 
+References:
+
+<https://agriculture.institute/food-chemistry-and-physiology/key-factors-affect-wine-quality/>
+
+<https://archive.ics.uci.edu/dataset/186/wine+quality>
+
 # Data Understanding
 
-The datasets that are being used are redwine.csv and whitewine.csv, related to red and white wine variants of the Portuguese "Vinho Verde" wine. There are a total of 6497 total observations across both datasets. Only physicochemical and sensory variables are available meaning that there is not data about grape types, wine brand, and wine selling price. Both sets contain the same 12 variables with no missing values. The sets come from website: https://archive.ics.uci.edu/dataset/186/wine+quality
+The datasets that are being used are redwine.csv and whitewine.csv, related to red and white wine variants of the Portuguese "Vinho Verde" wine. There are a total of 6497 total observations across both datasets. Only physicochemical and sensory variables are available meaning that there is not data about grape types, wine brand, and wine selling price. Both sets contain the same 12 variables with no missing values.
+
+The sets come from website: <https://archive.ics.uci.edu/dataset/186/wine+quality>
 
 Based on the datasets these are columns in the table:
 
@@ -124,19 +132,66 @@ We begin by evaluating the distribution of key variables in the datasets. This a
 summary(red_wine)
 
 # creating histograms to see visuals of the trends
-par(mfrow = c(2,3))
-hist(red_wine$fixed.acidity)
-hist(red_wine$volatile.acidity)
-hist(red_wine$citric.acid)
-hist(red_wine$residual.sugar)
-hist(red_wine$chlorides)
-hist(red_wine$free.sulfur.dioxide)
-hist(red_wine$total.sulfur.dioxide)
-hist(red_wine$density)
-hist(red_wine$pH)
-hist(red_wine$sulphates)
-hist(red_wine$alcohol)
-hist(red_wine$quality)
+par(mfrow = c(1,1))
+hist(red_wine$fixed.acidity,
+     main = "Distribution of Fixed Acidity",
+     xlab = "Fixed Acidity",
+     ylab = "Frequency")
+
+hist(red_wine$volatile.acidity,
+     main = "Distribution of Volatile Acidity",
+     xlab = "Volatile Acidity",
+     ylab = "Frequency")
+
+hist(red_wine$citric.acid,
+     main = "Distribution of Citric Acid",
+     xlab = "Citric Acid",
+     ylab = "Frequency")
+
+hist(red_wine$residual.sugar,
+     main = "Distribution of Residual Sugar",
+     xlab = "Residual Sugar",
+     ylab = "Frequency")
+
+hist(red_wine$chlorides,
+     main = "Distribution of Chlorides",
+     xlab = "Chlorides",
+     ylab = "Frequency")
+
+hist(red_wine$free.sulfur.dioxide,
+     main = "Distribution of Free Sulfur Dioxide",
+     xlab = "Free Sulfur Dioxide",
+     ylab = "Frequency")
+
+hist(red_wine$total.sulfur.dioxide,
+     main = "Distribution of Total Sulfur Dioxide",
+     xlab = "Total Sulfur Dioxide",
+     ylab = "Frequency")
+
+hist(red_wine$density,
+     main = "Distribution of Density",
+     xlab = "Density (g/cm³)",
+     ylab = "Frequency")
+
+hist(red_wine$pH,
+     main = "Distribution of pH",
+     xlab = "pH",
+     ylab = "Frequency")
+
+hist(red_wine$sulphates,
+     main = "Distribution of Sulphates",
+     xlab = "Sulphates",
+     ylab = "Frequency")
+
+hist(red_wine$alcohol,
+     main = "Distribution of Alcohol Content",
+     xlab = "Alcohol (% by Volume)",
+     ylab = "Frequency")
+
+hist(red_wine$quality,
+     main = "Distribution of Quality Ratings",
+     xlab = "Quality Score",
+     ylab = "Frequency")
 ```
 
 **Distribution of Red Wine** The red wine dataset contains several chemical characteristics, including fixed acidity, volatile acidity, citric acid, residual sugar, chlorides, sulfur dioxide, density, pH, sulphates, and alcohol, along with a quality rating. The summary statistics suggest that the distributions vary across the different variables. Several variables, including residual sugar, chlorides, free sulfur dioxide, total sulfur dioxide, and sulphates, appear to be right-skewed, as there are long right tails present in the histogram and the means are greater than their medians. In contrast, density and pH have means and medians that are nearly the same, suggesting relatively symmetric distributions.
@@ -293,13 +348,13 @@ Comparing the adjusted R-squared of both models can help determine which model e
 library(car)
 
 # forming model
-mod <- lm(quality ~ ., data = white_wine)
-summary(mod)
-vif(mod)
+mod2 <- lm(quality ~ ., data = white_wine)
+summary(mod2)
+vif(mod2)
 
 # checking for assumptions
 par(mfrow = c(1,1))
-plot(mod)
+plot(mod2)
 ```
 
 The diagnostics suggest that the linearity assumption is reasonably satisfied, as the residual smoother is relatively flat except at the far left, where a few low fitted values cause a slight upward deviation. The constant variance assumption also appears reasonably satisfied based on the relatively flat Scale-Location line. The Q-Q plot indicates normality. In the residuals vs leverage plot, observation 2782 has particularly high leverage, indicating that it may have a substantial influence on the model. Observations 4746 and 3308 also have relatively large negative residuals. These observations warrant further investigation to determine their influence on the regression results.
@@ -318,22 +373,49 @@ vif(mod)
 par(mfrow = c(1,1))
 plot(mod)
 ```
+
 The residual plots still show the same patterns. The Residuals vs. Fitted smoother is flat, and the Q-Q plots show the same tail deviations, with linearity met and constant variance and normality approximately met. The very high-leverage point flagged (observation 2782) no longer stands out, so no need to remove anything.
 
 Multicollinearity was assessed using variance inflation factors (VIF), with a threshold of 5. Variables were removed one at a time, starting with the highest VIF. Density with vif = 28 was removed. After removal, all the vif coefficients are below 5. This keeps the coefficient estimates stable enough to compare the strength of each characteristic’s association with quality.
 
 Adjusted R-squared in the model including all predictors is 0.2803 and the model without density is 0.271 which is a small cost for removing the unstable density term.
 
-## Findings on the Models
-A multiple linear regression was fit for red wine with quality as the response. Fixed acidity was removed because its VIF (7.8) exceeded the threshold of 5, and all remaining VIFs were below 5. The model explains about 36% of the variation in quality (adjusted R-squared = 0.356). Alcohol, volatile acidity, sulphates, total sulfur dioxide, chlorides, and pH were all statistically significant (p < 0.05), and free sulfur dioxide was marginally significant (p = 0.034) at the 0.05 level. Citric acid, residual sugar, and density were not significant. Holding the other variables constant, each additional percentage point of alcohol is associated with an increase of about 0.29 points in predicted quality, and each additional unit of volatile acidity is associated with a decrease of about 1.08 points. Sulphates are positively associated with quality, while total sulfur dioxide, chlorides, and pH are negatively associated. Comparing standardized coefficients, alcohol (0.38) has the strongest association with quality, followed by volatile acidity (-0.24) and sulphates (0.19).
+# Model Limitations
+Because the model evaluates 11 predictor variables at the same time, multiple hypotheses are conducted on the regression coefficients. Using a significance level of 0.05 for each test increases the probability of identifying a predictor as a significant by chance alone. To address this issue, a Bonferroni-adjusted significance threshold of \alpha = 0.05/11 = 0.0045 was considered.
 
-A multiple linear regression was also fit for white wine. Density was removed because its VIF (28.2) indicated severe multicollinearity, largely with residual sugar and alcohol, and after its removal all VIFs were below 5. The model explains about 27% of the variation in quality (adjusted R-squared = 0.271). Alcohol, volatile acidity, residual sugar, free sulfur dioxide, sulphates, total sulfur dioxide, and pH, and fixed acidity were significant at the 0.05 level. Chlorides and citric acid were not significant. Holding the other variables constant, each additional percentage point of alcohol is associated with an increase of about 0.36 points in predicted quality, and each additional unit of volatile acidity with a decrease of about 1.96 points. Alcohol has by far the largest standardized coefficient (0.50), followed by volatile acidity (-0.22) and residual sugar (0.15), while the remaining significant predictors have small effects (standardized coefficients below 0.10).
+```{r}
+summary(mod)
+summary(mod2)
+```
+For stage 1, red wine, volatile acidity, chlorides, total sulfur dioxide, sulphates, and alcohol remained statistically significant predictors of red wine quality. Free sulfur dioxide and pH were significant at the conventional 0.05 level but were not significant after the Bonferroni adjustment. The strongest positive associations with quality were sulphates and alcohol, while volatile acidity, chlorides, and total sulfur dioxide were negatively associated with quality.
+
+For stage 2, white wine, fixed acidity, volatile acidity, residual sugar, free sulfur dioxide, density, pH, sulphates, and alcohol remained statistically significant predictors of white wine quality. Citric acid, chlorides, and total sulfur dioxide were not statistically significant. Alcohol, residual sugar, and sulphates showed positive relationships with quality, whereas volatile acidity and density displayed negative relationships.
+
+Another limitation of this analysis is that wine quality is measured on an ordinal scale rather than a continuous scale. The quality ratings represent ordered categories from low to high quality, but the differences between adjacent ratings may not be equal. Linear regression treats quality as a continuous response variable and therefore assumes equal spacing between rating levels. As a result, coefficient estimates should be interpreted as associations with increasing quality scores rather than precise changes in wine quality.
+
+# Findings on the Models
+
+**Red wine**
+A multiple linear regression model was fit for red wine quality using the eleven chemical characteristics as predictors. The model explained approximately 36% of the variation in wine quality (adjusted R-squaared = 0.356). The overall model was statistically significant (F(11,1587)=81.35, p < 0.001).
+
+Because eleven regression coefficients were evaluated simultaneously, a Bonferroni-adjusted significance threshold of \alpha = 0.05/11 = 0.0045 was used to account for multiple testing. Under this criterion, alcohol, volatile acidity, sulphates, chlorides, and total sulfur dioxide remained statistically significant predictors of quality. Although pH and free sulfur dioxide were significant at the conventional 0.05 level, they were not significant after applying the Bonferroni correction. Fixed acidity, citric acid, residual sugar, and density were not statistically significant.
+
+Holding the remaining variables constant, each additional percentage point of alcohol was associated with an increase of approximately 0.28 quality points, while a one-unit increase in volatile acidity was associated with a decrease of approximately 1.08 quality points. Sulphates were positively associated with quality, whereas volatile acidity, chlorides, and total sulfur dioxide were negatively associated with quality. Based on the standardized coefficients, alcohol (\beta = 0.38) had the strongest association with quality, followed by volatile acidity (\beta = -0.24) and sulphates (\beta = 0.19).
+A multiple linear regression was also fit for white wine. Density was removed because its VIF (28.2) indicated severe multicollinearity, largely with residual sugar and alcohol, and after its removal all VIFs were below 5. The model explains about 27% of the variation in quality (adjusted R-squared = 0.271). Alcohol, volatile acidity, residual sugar, free sulfur dioxide, sulphates, total sulfur dioxide, and pH, and fixed acidity were significant at the 0.05 level. Chlorides and citric acid were not significant. Holding the other variables constant, each additional percentage point of alcohol is associated with an increase of about 0.36 points in predicted quality, and each additional unit of volatile acidity with a decrease of about 1.96 points. Alcohol has by far the largest coefficient (0.50), followed by volatile acidity (-0.22) and residual sugar (0.15), while the remaining significant predictors have small effects (coefficients below 0.10).
+
+**White wine**
+A multiple linear regression model was also fit for white wine quality. After addressing multicollinearity and retaining predictors with acceptable VIF values, the model explained approximately 28% of the variation in wine quality (adjusted R-Sqaured = 0.280). The overall model was statistically significant (F(11,4886)=174.3, p < 0.001).
+
+As with the red wine model, a Bonferroni-adjusted significance threshold of \alpha = 0.0045 was applied. Under this criterion, fixed acidity, volatile acidity, residual sugar, free sulfur dioxide, density, pH, sulphates, and alcohol remained statistically significant predictors of quality. Citric acid, chlorides, and total sulfur dioxide were not statistically significant.
+
+Holding the other predictors constant, each additional percentage point of alcohol was associated with an increase of approximately 0.19 quality points, while a one-unit increase in volatile acidity was associated with a decrease of approximately 1.86 quality points. Residual sugar, free sulfur dioxide, sulphates, pH, and fixed acidity were positively associated with quality, whereas volatile acidity and density were negatively associated with quality. Among the predictors, alcohol exhibited one of the strongest positive associations with quality, while volatile acidity showed the strongest negative association.
 
 # Conclusion
-The purpose of this analysis was to investigate which chemical characteristics have the strongest relationships with the quality ratings of red and white wines. Based on the results of both regression models, alcohol has the strongest positive association with wine quality, while volatile acidity has the strongest negative association. This suggests that wines with higher alcohol content tend to receive higher quality ratings, whereas wines with higher volatile acidity tend to receive lower ratings. Monitoring alcohol levels and controlling volatile acidity may be particularly important considerations when evaluating wine characteristics associated with higher ratings. However, these relationships should be interpreted as associations rather than causal effects, since the analysis does not establish that changing these characteristics will directly improve wine quality.
 
-Throughout the modeling process, certain predictors were removed to address multicollinearity. Fixed acidity was removed from the red wine model, while density was removed from the white wine model because their VIF values exceeded the acceptable threshold of 5. High multicollinearity can make regression coefficients difficult to interpret because predictors share overlapping information. Removing these variables helped address this issue and improve the interpretability of the models.
+The purpose of this analysis was to investigate which chemical characteristics are most strongly associated with quality ratings in red and white wines. Across both datasets, alcohol demonstrated the strongest positive relationship with quality, while volatile acidity demonstrated the strongest negative relationship. Wines with higher alcohol content tended to receive higher quality ratings, whereas wines with greater volatile acidity tended to receive lower ratings. These findings suggest that alcohol concentration and volatile acidity are two of the most important measurable chemical characteristics associated with wine quality.
 
-Although the models identified several meaningful relationships, there are limitations to consider. The red wine model had an R-squared value of approximately 0.36, while the white wine model had an R-squared value of approximately 0.27. This indicates that the models explain approximately 36% and 27% of the variation in wine quality, respectively, meaning that most of the variation remains unexplained. Additionally, wine quality is measured using discrete sensory ratings, with most observations concentrated around ratings of 5 and 6. The normality and constant variance assumptions were also only approximately satisfied. The dataset does not account for other potentially influential characteristics, such as grape variety, wine price, or vineyard conditions.
+To reduce the likelihood of false positive findings resulting from testing multiple regression coefficients simultaneously, a Bonferroni correction was applied to both models. For the red wine model, alcohol, volatile acidity, sulphates, chlorides, and total sulfur dioxide remained significant after the correction, whereas pH and free sulfur dioxide no longer met the adjusted significance threshold. For the white wine model, fixed acidity, volatile acidity, residual sugar, free sulfur dioxide, density, pH, sulphates, and alcohol remained significant after correction. These results indicate that several associations were robust even under a more conservative testing criterion.
 
-When comparing the two types of wine, alcohol and volatile acidity demonstrate important relationships with quality in both datasets. However, sulphates and chlorides appear more influential in the red wine model, while residual sugar has a more notable relationship with quality in the white wine model. These differences suggest that certain chemical characteristics may have varying relationships with the quality of red and white wines.
+Although the models identified meaningful relationships, several limitations should be considered. The red wine model explained approximately 36% of the variation in quality, while the white wine model explained approximately 28%, indicating that a substantial portion of the variation in quality remains unexplained. Important factors such as grape variety, vineyard conditions, fermentation practices, tannin content, and producer-specific methods were not available in the dataset and therefore could not be evaluated.
+
+When comparing red and white wines, alcohol and volatile acidity showed important relationships with quality in both datasets. However, sulphates and chlorides appeared to play a larger role in the red wine model, whereas residual sugar demonstrated a stronger relationship with quality in the white wine model. These differences suggest that the chemical characteristics most strongly associated with wine quality may vary between red and white wines, even though some predictors are important across both types.
